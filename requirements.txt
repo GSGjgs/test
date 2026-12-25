@@ -1,0 +1,14 @@
+# Python dependencies (tested on Python 3.13, Windows 11, CPU only)
+numpy>=2.0
+pandas>=2.2
+scikit-learn>=1.5
+scipy>=1.13
+matplotlib>=3.9
+jieba>=0.42
+requests>=2.32
+joblib>=1.4
+tqdm>=4.66
+torch>=2.4          # CPU wheel is sufficient
+transformers>=4.44
+safetensors>=0.4
+huggingface_hub>=0.25

@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI 写作研判台 · 多源证据分诊原型</title>
+<style>
+  :root{
+    --bg:#f3f5fa; --card:#ffffff; --ink:#1c2434; --muted:#5f6b7f; --line:#e3e8f0;
+    --accent:#3d5afe; --accent-soft:#eef1ff;
+    --green:#15803d; --green-bg:#e8f7ee; --yellow:#a16207; --yellow-bg:#fdf3d8;
+    --orange:#c2410c; --orange-bg:#ffeadb; --red:#b91c1c; --red-bg:#fde4e4;
+    --radius:14px; --shadow:0 6px 24px rgba(20,35,70,.07);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,-apple-system,sans-serif;line-height:1.6}
+  .wrap{max-width:1180px;margin:0 auto;padding:28px 20px 60px}
+  header.hero{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end;justify-content:space-between;margin-bottom:20px}
+  .hero h1{font-size:26px;margin:0 0 6px;letter-spacing:.5px}
+  .hero p{margin:0;color:var(--muted);font-size:14px;max-width:720px}
+  .badge-soft{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;background:var(--accent-soft);color:var(--accent);font-size:13px;font-weight:600;white-space:nowrap}
+  .presets{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 18px}
+  .preset{border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 14px;font-size:13px;cursor:pointer;color:var(--ink);transition:.15s}
+  .preset:hover{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
+  .grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:20px;align-items:start}
+  @media (max-width:920px){.grid{grid-template-columns:1fr}}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px 22px}
+  .card h2{font-size:16px;margin:0 0 4px;display:flex;align-items:center;gap:8px}
+  .card h2 .dot{width:8px;height:8px;border-radius:50%;background:var(--accent)}
+  .sub{color:var(--muted);font-size:12.5px;margin:0 0 14px}
+  fieldset{border:1px solid var(--line);border-radius:10px;padding:12px 14px 14px;margin:0 0 14px}
+  legend{font-size:13px;font-weight:700;padding:0 6px;color:#2b3648}
+  .row{display:flex;align-items:center;gap:10px;margin:7px 0;font-size:13.5px;flex-wrap:wrap}
+  .row label{min-width:132px;color:#334055}
+  input[type=range]{flex:1;min-width:120px;accent-color:var(--accent)}
+  .val{width:54px;text-align:right;font-variant-numeric:tabular-nums;color:var(--muted);font-size:12.5px}
+  select{border:1px solid var(--line);border-radius:8px;padding:5px 8px;font-size:13px;background:#fff;color:var(--ink)}
+  .check{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:#334055;cursor:pointer}
+  .check input{accent-color:var(--accent);width:15px;height:15px}
+  /* result */
+  .tier{border-radius:12px;padding:16px 18px;display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:14px;border:1px solid transparent}
+  .tier .name{font-size:20px;font-weight:800;letter-spacing:.5px}
+  .tier .desc{font-size:12.5px;opacity:.85;margin-top:2px}
+  .tier .score{font-size:34px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1}
+  .tier .score small{font-size:12px;font-weight:600;opacity:.75;display:block;text-align:right;margin-top:4px}
+  .t-GREEN{background:var(--green-bg);color:var(--green)}
+  .t-YELLOW{background:var(--yellow-bg);color:var(--yellow)}
+  .t-ORANGE{background:var(--orange-bg);color:var(--orange)}
+  .t-RED{background:var(--red-bg);color:var(--red)}
+  .meter{height:10px;border-radius:99px;background:#e9edf5;overflow:hidden;margin-bottom:16px}
+  .meter > i{display:block;height:100%;border-radius:99px;transition:width .35s ease,background .35s ease}
+  .notes{font-size:12.5px;color:#7a4b00;background:#fff8e6;border:1px solid #f5e2b3;border-radius:9px;padding:9px 12px;margin:0 0 12px}
+  table.ev{width:100%;border-collapse:collapse;font-size:12.8px;margin-bottom:14px}
+  table.ev th{text-align:left;color:var(--muted);font-weight:600;padding:6px 6px;border-bottom:1px solid var(--line)}
+  table.ev td{padding:7px 6px;border-bottom:1px dashed #edf0f5;vertical-align:top}
+  table.ev td.pts{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:700}
+  .pill{display:inline-block;padding:1px 8px;border-radius:99px;font-size:11.5px;font-weight:600;white-space:nowrap}
+  .p-risk{background:#fde8e8;color:#b91c1c}.p-mit{background:#e6f6ec;color:#15803d}.p-neu{background:#eef1f6;color:#5f6b7f}
+  h3.sec{font-size:13.5px;margin:14px 0 8px;color:#2b3648}
+  ul.act{margin:0 0 12px;padding-left:18px;font-size:13.3px}
+  ul.act li{margin:4px 0}
+  .guard{font-size:12.4px;color:var(--muted);background:#f7f9fc;border:1px dashed #d8e0ec;border-radius:10px;padding:10px 12px}
+  .guard b{color:#334055}
+  .legend5{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-top:20px}
+  @media (max-width:920px){.legend5{grid-template-columns:1fr 1fr}}
+  .lg{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+  .lg b{display:block;font-size:13px;margin-bottom:3px}
+  .lg span{font-size:12px;color:var(--muted)}
+  footer{margin-top:26px;color:#8893a5;font-size:12px;text-align:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <div>
+      <h1>AI 写作研判台 <span style="font-weight:500;color:var(--muted);font-size:16px">· 多源证据分诊原型</span></h1>
+      <p>把“检测器分数、水印、写作过程、学生陈述、背景情境”放在同一张证据桌上。输出的是<strong>下一步该做什么（分诊层级）</strong>，而不是“是否作弊”的判决。</p>
+    </div>
+    <span class="badge-soft">● 检测分数永远不是唯一依据</span>
+  </header>
+
+  <div class="presets">
+    <button class="preset" data-p="A">场景 A：仅检测器报警（三族全红）</button>
+    <button class="preset" data-p="B">场景 B：检测器 + 水印 + 无草稿</button>
+    <button class="preset" data-p="C">场景 C：检测器 + 水印 + 整段粘贴记录 + 无法解释</button>
+    <button class="preset" data-p="D">场景 D：检测器报警，但时间线一致、学生能解释</button>
+    <button class="preset" data-p="E">场景 E：二语学习者，仅检测器报警</button>
+  </div>
+
+  <div class="grid">
+    <!-- ============ input ============ -->
+    <div class="card">
+      <h2><span class="dot"></span>证据录入</h2>
+      <p class="sub">分数为各检测器对文本输出的 AI 概率（0–1），阈值为在人类文本 5% 误报率下校准的判定线。</p>
+
+      <fieldset>
+        <legend>① 文本检测信号（三个方法族）</legend>
+        <div class="row"><label>风格特征 LR</label><input type="range" id="s_stylometric" min="0" max="1" step="0.01" value="0.93"><span class="val" id="v_stylometric">0.93</span></div>
+        <div class="row"><label>阈值</label><input type="range" id="t_stylometric" min="0" max="1" step="0.01" value="0.88" style="max-width:140px"><span class="val" id="vt_stylometric">0.88</span></div>
+        <div class="row"><label>LM 特征 LR（似然/GLTR）</label><input type="range" id="s_likelihood" min="0" max="1" step="0.01" value="0.91"><span class="val" id="v_likelihood">0.91</span></div>
+        <div class="row"><label>阈值</label><input type="range" id="t_likelihood" min="0" max="1" step="0.01" value="0.43" style="max-width:140px"><span class="val" id="vt_likelihood">0.43</span></div>
+        <div class="row"><label>有监督 RoBERTa</label><input type="range" id="s_neural" min="0" max="1" step="0.01" value="0.97"><span class="val" id="v_neural">0.97</span></div>
+        <div class="row"><label>阈值</label><input type="range" id="t_neural" min="0" max="1" step="0.01" value="0.50" style="max-width:140px"><span class="val" id="vt_neural">0.50</span></div>
+      </fieldset>
+
+      <fieldset>
+        <legend>② 水印 / 溯源</legend>
+        <div class="row">
+          <label class="check"><input type="checkbox" id="wm_applicable" checked> 该模型/平台启用了水印</label>
+          <label class="check"><input type="checkbox" id="wm_enforced" checked> 水印为强制嵌入</label>
+        </div>
+        <div class="row"><label>水印 z 分数</label><input type="range" id="wm_z" min="0" max="12" step="0.1" value="7.2"><span class="val" id="v_wm_z">7.2</span></div>
+      </fieldset>
+
+      <fieldset>
+        <legend>③ 写作过程证据</legend>
+        <div class="row"><label>有草稿/版本历史</label><select id="draft"><option value="1">有</option><option value="0" selected>无/未知</option></select>
+          <label>版本时间线一致</label><select id="timeline"><option value="1">是</option><option value="-1" selected>未知</option><option value="0">否（突变）</option></select></div>
+        <div class="row"><label>检测到整段粘贴/外部导出</label><select id="paste"><option value="1">是</option><option value="0" selected>否/未知</option></select>
+          <label>学生声明 AI 使用</label><select id="declared"><option value="none" selected>未声明/未使用</option><option value="assisted">已声明：辅助</option><option value="generated">已声明：生成</option></select></div>
+        <div class="row"><label>课程允许使用 AI</label><select id="allowed"><option value="0">不允许</option><option value="1" selected>允许/未规定为禁止</option></select></div>
+      </fieldset>
+
+      <fieldset>
+        <legend>④ 学生陈述 / 面谈</legend>
+        <div class="row"><label>能解释核心内容</label><select id="explains"><option value="1">能</option><option value="0">不能</option><option value="-1" selected>未面谈</option></select>
+          <label>能复现关键要点</label><select id="reproduces"><option value="1">能</option><option value="0">不能</option><option value="-1" selected>未面谈</option></select></div>
+        <div class="row"><label>陈述前后矛盾</label><select id="inconsistent"><option value="1">有</option><option value="0" selected>无</option></select></div>
+      </fieldset>
+
+      <fieldset>
+        <legend>⑤ 背景情境</legend>
+        <div class="row">
+          <label class="check"><input type="checkbox" id="lang_learner"> 二语学习者</label>
+          <label class="check"><input type="checkbox" id="formative"> 形成性 / 低风险作业</label>
+          <label class="check"><input type="checkbox" id="style_mismatch"> 与本人既往文风差异大</label>
+        </div>
+      </fieldset>
+    </div>
+
+    <!-- ============ output ============ -->
+    <div class="card" id="resultCard">
+      <h2><span class="dot" style="background:#f59e0b"></span>分诊结果</h2>
+      <p class="sub">与仓库中的 <code>src/adjudication.py</code> 使用同一套规则（本页为纯前端复刻，可离线运行）。</p>
+      <div class="tier t-YELLOW" id="tierBox">
+        <div><div class="name" id="tierName">黄色 · 教学沟通</div><div class="desc" id="tierDesc"></div></div>
+        <div class="score"><span id="tierScore">24</span><small>/ 100 风险分</small></div>
+      </div>
+      <div class="meter"><i id="meterBar" style="width:24%;background:#d97706"></i></div>
+      <div id="notesBox"></div>
+      <table class="ev">
+        <thead><tr><th style="width:72px">来源</th><th>证据项</th><th>说明</th><th style="text-align:right">分值</th></tr></thead>
+        <tbody id="evBody"></tbody>
+      </table>
+      <h3 class="sec">建议的下一步动作</h3>
+      <ul class="act" id="actionList"></ul>
+      <div class="guard" id="guardBox"></div>
+    </div>
+  </div>
+
+  <div class="legend5">
+    <div class="lg"><b>① 文本检测</b><span>多方法族交叉（风格/LM/神经），全部封顶 24 分，单独最多到黄色。</span></div>
+    <div class="lg"><b>② 水印溯源</b><span>只说明“来自启用生成水印的系统”，不说明提交者与是否违规。</span></div>
+    <div class="lg"><b>③ 过程证据</b><span>草稿、版本演进、粘贴记录：最接近“写作行为本身”的证据。</span></div>
+    <div class="lg"><b>④ 学生陈述</b><span>能解释、能复现是强反证；不能解释只是弱风险（需排除紧张等因素）。</span></div>
+    <div class="lg"><b>⑤ 背景情境</b><span>二语学习者、低风险作业等会显著提高误报代价，应减责。</span></div>
+  </div>
+  <footer>研究原型 · 仅用于教学与学术诚信框架讨论 · 不构成任何个案的处理决定 · 最终结论必须由人工依程序作出</footer>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const num = id => parseFloat($(id).value);
+const sel = id => $(id).value;
+const TIER_CN = {GREEN:"绿色 · 常规反馈",YELLOW:"黄色 · 教学沟通",ORANGE:"橙色 · 综合研判",RED:"红色 · 正式人工复核程序"};
+const TIER_DESC = {
+  GREEN:"无明显风险信号：按常规作业反馈处理，不提及检测分数。",
+  YELLOW:"存在需要了解的情况，但远不足以指控；以教学沟通与过程了解为主。",
+  ORANGE:"多源证据值得进一步核实：暂缓成绩评定，由至少两名教师综合研判。",
+  RED:"存在具体非检测事实且疑似违规：进入学校正式人工复核程序，保障申辩权。"
+};
+const TIER_COLOR = {GREEN:"#15803d",YELLOW:"#a16207",ORANGE:"#c2410c",RED:"#b91c1c"};
+const TIER_BG = {GREEN:"#e8f7ee",YELLOW:"#fdf3d8",ORANGE:"#ffeadb",RED:"#fde4e4"};
+
+function add(list, source, item, detail, points, dir, alone=false){
+  list.push({source,item,detail,points:Math.round(points*10)/10,dir,alone});
+}
+
+function triage(inp){
+  const ev=[], notes=[];
+  // 1) detectors
+  const fams=[["风格特征 LR",inp.stylo, inp.thrStylo],["LM 特征 LR（似然/GLTR）",inp.like, inp.thrLike],["有监督 RoBERTa",inp.neural, inp.thrNeural]];
+  let flagged=0;
+  fams.forEach(([name,s,t])=>{
+    if(s>t){ flagged++; add(ev,"文本检测",name+" 超过校准阈值",`score=${s.toFixed(2)} > thr=${t.toFixed(2)}（阈值按人类文本 5% 误报校准）`,8,"risk"); }
+    else { add(ev,"文本检测",name+" 未超过阈值",`score=${s.toFixed(2)} ≤ thr=${t.toFixed(2)}`,0,"neutral"); }
+  });
+  const detectorPoints=Math.min(24, 8*flagged);
+  if(flagged>1) notes.push("多个检测器同时报警并不等于多个独立证据源：它们大多捕捉同一类“可预测/规整”信号，且都可被改写绕过。");
+  if(flagged===3) notes.push("检测器证据已封顶 24 分：无论多少检测器报警，单独都不能超过“黄色·教学沟通”层级。");
+
+  // 2) watermark
+  let wmPoints=0, wmFlagged=false;
+  if(inp.wmApplicable){
+    if(inp.wmZ>4){
+      wmFlagged=true; wmPoints = inp.wmEnforced ? 22 : 12;
+      add(ev,"水印/溯源","水印 z 分数超过阈值",`z=${inp.wmZ.toFixed(1)} > 4.0；仅说明文本来自启用水印的生成系统，不直接说明提交者或违规`,wmPoints,"risk");
+    } else {
+      add(ev,"水印/溯源","未检出水印",`z=${inp.wmZ.toFixed(1)} ≤ 4.0；未嵌入或已被改写都可能，零信息量${inp.wmZ>3?"；z∈(3,4] 属弱信号：不计分，仅提示留意输出长度与阈值":""}`,0,"neutral");
+    }
+  } else {
+    add(ev,"水印/溯源","不适用","该模型/平台未启用水印，“无水印”不能作为反证",0,"neutral");
+  }
+
+  // 3) process
+  let procPoints=0;
+  if(inp.draft===0){ procPoints+=5; add(ev,"过程证据","无草稿/版本记录","缺少过程材料很常见（手写、离线），仅作弱信号",5,"risk"); }
+  else if(inp.draft===1){ add(ev,"过程证据","有草稿/版本记录","可进一步核对版本演进与最终文本是否一致",0,"neutral"); }
+  if(inp.timeline===0){ procPoints+=10; add(ev,"过程证据","版本时间线与提交内容不一致","例如最终稿极短时间整体出现或风格突变",10,"risk"); }
+  else if(inp.timeline===1){ procPoints-=6; add(ev,"过程证据","版本时间线一致","渐进式修改与成稿过程吻合，构成减轻因素",-6,"mitigating"); }
+  if(inp.paste===1){ procPoints+=26; add(ev,"过程证据","存在整段粘贴/外部导出痕迹","编辑记录显示整段一次性粘贴（仍需核对是否属合法引用或允许的辅助）",26,"risk"); }
+  if(inp.declared!=="none"){
+    if(inp.allowed===0){ procPoints+=10; add(ev,"过程证据","已声明使用 AI，但作业不允许","属未遵守任务规则，与隐瞒代写性质不同，按课程规则处理",10,"risk"); }
+    else { procPoints-=8; add(ev,"过程证据","已如实声明 AI 使用","透明声明应作为减轻情节",-8,"mitigating"); }
+  } else if(wmFlagged){
+    procPoints+=8; add(ev,"过程证据","声明未使用 AI，但检出生成系统水印","声明与溯源证据矛盾，需当面核实",8,"risk");
+  }
+
+  // 4) interview
+  let intPoints=0;
+  if(inp.explains===0 || inp.reproduces===0){
+    intPoints+=12; add(ev,"学生陈述","无法解释核心内容/无法复现要点","需排除紧张、语言障碍等因素，仅作中等权重风险",12,"risk");
+  } else if(inp.explains===1 && inp.reproduces===1){
+    intPoints-=12; add(ev,"学生陈述","能清晰解释并复现要点","能说明写作思路与细节，构成实质性反证",-12,"mitigating");
+  } else {
+    add(ev,"学生陈述","尚未面谈或信息不完整","不作推断",0,"neutral");
+  }
+  if(inp.inconsistent===1){ intPoints+=8; add(ev,"学生陈述","陈述前后矛盾","对写作过程的关键说法不一致",8,"risk"); }
+
+  // 5) context
+  let ctxPoints=0;
+  if(inp.styleMismatch){ ctxPoints+=4; add(ev,"背景","与本人既往写作风格差异大","仅作参考：文风随训练与题材变化，且检测器对正式文风误报更高",4,"risk"); }
+  if(inp.langLearner){ ctxPoints-=4; add(ev,"背景","二语学习者","模板化、句长均匀在二语写作中很常见，误报风险显著更高",-4,"mitigating"); }
+  if(inp.formative){ ctxPoints-=3; add(ev,"背景","形成性/低风险作业","应以教学反馈为主，不宜启动正式诚信程序",-3,"mitigating"); }
+
+  const raw = detectorPoints + wmPoints + procPoints + intPoints + ctxPoints;
+  const score = Math.max(0, Math.min(100, raw));
+  let tier = score>=60 ? "RED" : score>=35 ? "ORANGE" : score>=14 ? "YELLOW" : "GREEN";
+
+  // safeguard 1: detector evidence alone can never exceed YELLOW
+  const nonDetectorRisk = wmPoints + Math.max(0,procPoints) + Math.max(0,intPoints) + Math.max(0,ctxPoints);
+  if((tier==="ORANGE"||tier==="RED") && nonDetectorRisk < 10){
+    tier="YELLOW";
+    notes.push("触发保护规则：除检测器分数外缺少独立的非检测证据，层级降为黄色（仅沟通，不作诚信认定）。");
+  }
+  // safeguard 1b: direct paste record -> at least ORANGE
+  if(inp.paste===1 && (tier==="GREEN"||tier==="YELLOW")){
+    tier="ORANGE";
+    notes.push("存在整段粘贴/外部导出记录：属于具体过程事实，至少进入橙色综合研判（仍需核实是否为允许的辅助或引用）。");
+  }
+  // safeguard 2: RED requires a concrete non-detector fact
+  if(tier==="RED"){
+    const strong = wmFlagged || inp.paste===1 || inp.timeline===0;
+    if(!strong){
+      tier="ORANGE";
+      notes.push("触发保护规则：红色层级需要水印或过程证据等具体事实支撑；仅有检测与面谈印象时只进入橙色综合研判。");
+    }
+  }
+
+  let actions=[];
+  if(tier==="GREEN") actions=["按常规作业反馈处理，不提及检测器分数。","如学生主动询问，说明课程 AI 使用边界与引用规范。"];
+  if(tier==="YELLOW") actions=[
+    "不指控、不记录诚信问题；以“了解写作过程”为目的进行一次非对抗性沟通。",
+    "请学生口头说明文章思路、关键资料来源与修改过程，并邀请其提交草稿/笔记（若有）。",
+    "结合课程 AI 规则给出写作建议；必要时安排一次课堂内或受控环境的小型写作以建立过程证据。"];
+  if(tier==="ORANGE") actions=[
+    "暂缓成绩评定，转入综合研判：由至少两名教师（非仅任课教师）复核。",
+    "核验过程材料（版本历史、大纲、参考文献、笔记）与口头答辩/现场复现。",
+    "听取学生解释并记录正反两方面证据，允许学生补充写作提纲、检索记录等材料。",
+    "按“证据是否达到优势证明标准”形成书面结论，并写明检测分数的不确定性。"];
+  if(tier==="RED") actions=[
+    "启动学校规定的正式学术诚信程序，由人工委员会审查完整证据链。",
+    "向学生明示指控依据与申辩权利，给予充分申辩期；不得以检测分数作为唯一依据。",
+    "核对水印/过程日志的完整性与来源合法性（隐私与数据最小化）。",
+    "无论结论如何，提供补考/重写等替代性评价方案，避免“一票否决”。"];
+
+  const guard = "<b>制度护栏：</b>分诊结果不是作弊认定（verdict = not_a_verdict）；最终结论只能由人工作出。"+
+    "检测分数受长度、文体、语言水平影响且有误报，不得单独作为处罚依据；学生享有知情、申辩与补充证据的权利；"+
+    "证据仅用于本次核查，遵循最小必要原则。";
+  return {tier, score:Math.round(score*10)/10, evidence:ev, notes, actions, guard};
+}
+
+function readInputs(){
+  return {
+    stylo:num("s_stylometric"), thrStylo:num("t_stylometric"),
+    like:num("s_likelihood"), thrLike:num("t_likelihood"),
+    neural:num("s_neural"), thrNeural:num("t_neural"),
+    wmApplicable:$("wm_applicable").checked, wmEnforced:$("wm_enforced").checked, wmZ:num("wm_z"),
+    draft:parseInt(sel("draft")), timeline:parseInt(sel("timeline")), paste:parseInt(sel("paste")),
+    declared:sel("declared"), allowed:parseInt(sel("allowed")),
+    explains:parseInt(sel("explains")), reproduces:parseInt(sel("reproduces")), inconsistent:parseInt(sel("inconsistent")),
+    langLearner:$("lang_learner").checked, formative:$("formative").checked, styleMismatch:$("style_mismatch").checked
+  };
+}
+
+function render(){
+  const r = triage(readInputs());
+  const box=$("tierBox");
+  box.className="tier t-"+r.tier;
+  $("tierName").textContent=TIER_CN[r.tier];
+  $("tierDesc").textContent=TIER_DESC[r.tier];
+  $("tierScore").textContent=r.score;
+  const bar=$("meterBar"); bar.style.width=Math.min(100,r.score)+"%"; bar.style.background=TIER_COLOR[r.tier];
+  const nb=$("notesBox"); nb.innerHTML = r.notes.length ? `<div class="notes">${r.notes.map(n=>"• "+n).join("<br>")}</div>` : "";
+  const body=$("evBody"); body.innerHTML="";
+  r.evidence.forEach(e=>{
+    const cls = e.dir==="risk" ? "p-risk" : e.dir==="mitigating" ? "p-mit" : "p-neu";
+    const tag = e.dir==="risk" ? "风险" : e.dir==="mitigating" ? "减轻" : "中立";
+    const tr=document.createElement("tr");
+    tr.innerHTML=`<td>${e.source}</td><td><b>${e.item}</b></td><td>${e.detail}</td><td class="pts"><span class="pill ${cls}">${tag}</span> ${e.points>0?"+":""}${e.points}</td>`;
+    body.appendChild(tr);
+  });
+  $("actionList").innerHTML=r.actions.map(a=>`<li>${a}</li>`).join("");
+  $("guardBox").innerHTML=r.guard;
+}
+
+function setVal(id,v){ const el=$(id); if(el.type==="checkbox"){el.checked=v;} else {el.value=v;} syncLabel(el); }
+function syncLabel(el){
+  const map={s_stylometric:"v_stylometric",t_stylometric:"vt_stylometric",s_likelihood:"v_likelihood",t_likelihood:"vt_likelihood",s_neural:"v_neural",t_neural:"vt_neural",wm_z:"v_wm_z"};
+  if(map[el.id]) $(map[el.id]).textContent = parseFloat(el.value).toFixed(el.id==="wm_z"?1:2);
+}
+
+const PRESETS={
+  A:{s_stylometric:0.96,t_stylometric:0.88,s_likelihood:0.92,t_likelihood:0.43,s_neural:0.98,t_neural:0.5,wm_applicable:false,wm_enforced:false,wm_z:0.3,draft:0,timeline:-1,paste:0,declared:"none",allowed:1,explains:-1,reproduces:-1,inconsistent:0,lang_learner:false,formative:false,style_mismatch:false},
+  B:{s_stylometric:0.95,t_stylometric:0.88,s_likelihood:0.9,t_likelihood:0.43,s_neural:0.97,t_neural:0.5,wm_applicable:true,wm_enforced:true,wm_z:7.4,draft:0,timeline:-1,paste:0,declared:"none",allowed:1,explains:-1,reproduces:-1,inconsistent:0,lang_learner:false,formative:false,style_mismatch:false},
+  C:{s_stylometric:0.97,t_stylometric:0.88,s_likelihood:0.93,t_likelihood:0.43,s_neural:0.99,t_neural:0.5,wm_applicable:true,wm_enforced:true,wm_z:8.1,draft:1,timeline:0,paste:1,declared:"none",allowed:1,explains:0,reproduces:0,inconsistent:1,lang_learner:false,formative:false,style_mismatch:true},
+  D:{s_stylometric:0.93,t_stylometric:0.88,s_likelihood:0.88,t_likelihood:0.43,s_neural:0.96,t_neural:0.5,wm_applicable:false,wm_enforced:false,wm_z:0.6,draft:1,timeline:1,paste:0,declared:"none",allowed:1,explains:1,reproduces:1,inconsistent:0,lang_learner:false,formative:false,style_mismatch:false},
+  E:{s_stylometric:0.92,t_stylometric:0.88,s_likelihood:0.9,t_likelihood:0.43,s_neural:0.95,t_neural:0.5,wm_applicable:false,wm_enforced:false,wm_z:0.3,draft:0,timeline:-1,paste:0,declared:"none",allowed:1,explains:-1,reproduces:-1,inconsistent:0,lang_learner:true,formative:false,style_mismatch:false}
+};
+document.querySelectorAll(".preset").forEach(btn=>{
+  btn.addEventListener("click",()=>{ const p=PRESETS[btn.dataset.p]; for(const k in p) setVal(k,p[k]); render(); });
+});
+document.querySelectorAll("input,select").forEach(el=>{
+  syncLabel(el);
+  el.addEventListener("input",()=>{syncLabel(el);render();});
+  el.addEventListener("change",()=>{syncLabel(el);render();});
+});
+render();
+</script>
+</body>
+</html>

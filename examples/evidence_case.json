@@ -1,0 +1,7 @@
+{
+  "detector_scores": {"stylometric": 0.95, "likelihood": 0.90, "neural": 0.97},
+  "detector_thresholds": {"stylometric": 0.88, "likelihood": 0.43, "neural": 0.50},
+  "watermark": {"applicable": true, "z": 7.4, "threshold": 4.0, "enforced": true},
+  "process": {"draft_history": false, "declared_ai_use": "none"},
+  "context": {"assessment_type": "summative"}
+}

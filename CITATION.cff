@@ -1,0 +1,27 @@
+cff-version: 1.2.0
+title: "面向 AI 写作场景“去 AI 味”：文本 AI 检测、去 AI 特征攻防研究"
+message: "If you use the code, data, experiments or the adjudication workflow of this repository, please cite it as below."
+type: software
+authors:
+  - name: "课程作业 2 项目组"
+version: 1.0.0
+date-released: "2026-12-23"
+license: MIT
+keywords:
+  - AI-generated text detection
+  - de-AI-flavor rewriting
+  - adversarial attack
+  - watermark
+  - academic integrity
+  - Chinese NLP
+abstract: >-
+  实现并评测 5 类本地可运行的中文 AI 文本检测器（可解释风格特征 LR/GBDT、GPT-2 中文困惑度零样本、
+  GLTR top-10、LM 特征 LR、HC3 中文 RoBERTa）、1 种绿名单水印、7 种“去 AI 味”规避方法（含检测器引导
+  的自适应攻击）、1 套带审计日志的规则改写工具和 1 套教师端多源证据研判流程（三条硬性护栏、四层级、
+  永不自动认定作弊），在 HC3-Chinese 1,302 对样本与 58 条 Qwen2.5-0.5B-Instruct 新样本上完成对照实验。
+preferred-citation:
+  type: report
+  title: "面向 AI 写作场景“去 AI 味”：文本 AI 检测、去 AI 特征攻防研究（实验报告）"
+  authors:
+    - name: "课程作业 2 项目组"
+  year: 2026

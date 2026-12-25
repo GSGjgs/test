@@ -1,0 +1,25 @@
+# Model weights (downloaded from hf-mirror.com, not committed)
+models/
+data/raw/
+results/models/*.joblib
+
+# Python
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.venv/
+venv/
+*.egg-info/
+
+# OS / editors
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# local scratch
+out/
+*.tmp
+
+# agent workspace memory
+.workbuddy/

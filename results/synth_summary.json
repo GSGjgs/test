@@ -1,0 +1,82 @@
+{
+  "n_synth": 58,
+  "per_detector": {
+    "stylometric_lr": {
+      "synth_mean": 0.4464137990471138,
+      "hc3_human_mean": 0.15788691300610477,
+      "hc3_chatgpt_mean": 0.8707055955794363,
+      "synth_detection_rate": 0.1896551724137931,
+      "auc_synth_vs_hc3human": 0.7237931034482759
+    },
+    "perplexity_zeroshot": {
+      "synth_mean": -1.798304206338422,
+      "hc3_human_mean": -2.7416018895308176,
+      "hc3_chatgpt_mean": -1.9111128477255503,
+      "synth_detection_rate": 0.9827586206896551,
+      "auc_synth_vs_hc3human": 0.9832183908045977
+    },
+    "gltr_top10": {
+      "synth_mean": 0.8601050191045827,
+      "hc3_human_mean": 0.7390359021121079,
+      "hc3_chatgpt_mean": 0.8516583292084777,
+      "synth_detection_rate": 0.9482758620689655,
+      "auc_synth_vs_hc3human": 0.9786781609195402
+    },
+    "lm_feature_lr": {
+      "synth_mean": 0.8474167100517691,
+      "hc3_human_mean": 0.09021417461655915,
+      "hc3_chatgpt_mean": 0.9210961725748162,
+      "synth_detection_rate": 0.8793103448275862,
+      "auc_synth_vs_hc3human": 0.9797701149425287
+    },
+    "neural_roberta": {
+      "synth_mean": 0.969782029535493,
+      "hc3_human_mean": 0.004304038822762474,
+      "hc3_chatgpt_mean": 0.999892780383428,
+      "synth_detection_rate": 1.0,
+      "auc_synth_vs_hc3human": 0.9994827586206896
+    }
+  },
+  "feature_drift": {
+    "sent_len_cv": {
+      "hc3_human": 0.46391955141891544,
+      "hc3_chatgpt": 0.3060036815542761,
+      "qwen25_0.5b": 0.2837625878316673
+    },
+    "sent_len_mean": {
+      "hc3_human": 57.30884249272304,
+      "hc3_chatgpt": 42.83128450579921,
+      "qwen25_0.5b": 39.85926827004413
+    },
+    "connective_rate": {
+      "hc3_human": 0.2499994237922865,
+      "hc3_chatgpt": 0.4459238294261055,
+      "qwen25_0.5b": 0.5227136140855558
+    },
+    "ai_word_rate": {
+      "hc3_human": 0.5387654932899064,
+      "hc3_chatgpt": 0.7846570307018366,
+      "qwen25_0.5b": 0.5347119962869621
+    },
+    "first_person_rate": {
+      "hc3_human": 0.5028215650493809,
+      "hc3_chatgpt": 0.21184039443001482,
+      "qwen25_0.5b": 0.09281918604943508
+    },
+    "modal_particle_rate": {
+      "hc3_human": 0.12943422967965018,
+      "hc3_chatgpt": 0.0033285627547922627,
+      "qwen25_0.5b": 0.0
+    },
+    "list_marker_rate": {
+      "hc3_human": 0.01905921802274045,
+      "hc3_chatgpt": 0.0401077943032595,
+      "qwen25_0.5b": 0.5411662554838889
+    },
+    "ttr": {
+      "hc3_human": 0.6454390444606837,
+      "hc3_chatgpt": 0.5527802741175296,
+      "qwen25_0.5b": 0.6272776268722046
+    }
+  }
+}

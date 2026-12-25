@@ -1,0 +1,104 @@
+{
+  "model": "Hello-SimpleAI/chatgpt-detector-roberta-chinese",
+  "id2label": {
+    "0": "Human",
+    "1": "ChatGPT"
+  },
+  "ai_index": 1,
+  "threshold_fpr5": 0.004824492149055004,
+  "threshold_fpr1": 0.305499404668808,
+  "test_at_fpr5": {
+    "auc_neural": 0.9999888888888888,
+    "auc_ci95": [
+      0.9999332732792847,
+      1.0
+    ],
+    "tpr_at_fpr5_neural": 1.0,
+    "tpr_at_fpr1_neural": 1.0,
+    "threshold": 0.004824492149055004,
+    "accuracy": 0.9783333333333334,
+    "precision": 0.9584664536741214,
+    "recall": 1.0,
+    "f1": 0.9787928221859706,
+    "fpr": 0.043333333333333335,
+    "fnr": 0.0
+  },
+  "test_at_fpr1": {
+    "auc_neural": 0.9999888888888888,
+    "auc_ci95": [
+      0.9999332732792847,
+      1.0
+    ],
+    "tpr_at_fpr5_neural": 1.0,
+    "tpr_at_fpr1_neural": 1.0,
+    "threshold": 0.305499404668808,
+    "accuracy": 0.9983333333333333,
+    "precision": 0.9966777408637874,
+    "recall": 1.0,
+    "f1": 0.9983361064891847,
+    "fpr": 0.0033333333333333335,
+    "fnr": 0.0
+  },
+  "test_at_0.5": {
+    "auc_neural": 0.9999888888888888,
+    "auc_ci95": [
+      0.9999332732792847,
+      1.0
+    ],
+    "tpr_at_fpr5_neural": 1.0,
+    "tpr_at_fpr1_neural": 1.0,
+    "threshold": 0.5,
+    "accuracy": 0.9983333333333333,
+    "precision": 0.9966777408637874,
+    "recall": 1.0,
+    "f1": 0.9983361064891847,
+    "fpr": 0.0033333333333333335,
+    "fnr": 0.0
+  },
+  "n_train": 1598,
+  "elapsed_sec": 919.4,
+  "domain_test": {
+    "baike": {
+      "n_human": 111,
+      "n_ai": 111,
+      "fpr": 0.10810810810810811,
+      "tpr": 1.0
+    },
+    "finance": {
+      "n_human": 8,
+      "n_ai": 8,
+      "fpr": 0.0,
+      "tpr": 1.0
+    },
+    "law": {
+      "n_human": 1,
+      "n_ai": 1,
+      "fpr": 0.0,
+      "tpr": 1.0
+    },
+    "medicine": {
+      "n_human": 42,
+      "n_ai": 42,
+      "fpr": 0.0,
+      "tpr": 1.0
+    },
+    "nlpcc_dbqa": {
+      "n_human": 5,
+      "n_ai": 5,
+      "fpr": 0.0,
+      "tpr": 1.0
+    },
+    "open_qa": {
+      "n_human": 95,
+      "n_ai": 95,
+      "fpr": 0.010526315789473684,
+      "tpr": 1.0
+    },
+    "psychology": {
+      "n_human": 38,
+      "n_ai": 38,
+      "fpr": 0.0,
+      "tpr": 1.0
+    }
+  }
+}

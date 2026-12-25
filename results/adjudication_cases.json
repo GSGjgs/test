@@ -1,0 +1,219 @@
+{
+  "A": {
+    "desc": "仅三族检测器报警（默认：无草稿记录、未声明、未面谈）",
+    "inputs": {
+      "detector_scores": {
+        "stylometric": 0.96,
+        "likelihood": 0.92,
+        "neural": 0.98
+      },
+      "detector_thresholds": {
+        "stylometric": 0.88,
+        "likelihood": 0.43,
+        "neural": 0.5
+      },
+      "process": {
+        "draft_history": false,
+        "declared_ai_use": "none"
+      }
+    },
+    "tier": "YELLOW",
+    "tier_cn": "黄色 · 教学沟通",
+    "score": 29.0,
+    "notes": [
+      "注意：本实验显示检测器家族高度相关（都捕捉“可预测性/规整度”），多个报警不等于多个独立证据源。"
+    ]
+  },
+  "B": {
+    "desc": "三族报警 + 水印 z=7.4 + 无草稿 + 声明未使用 AI",
+    "inputs": {
+      "detector_scores": {
+        "stylometric": 0.95,
+        "likelihood": 0.9,
+        "neural": 0.97
+      },
+      "detector_thresholds": {
+        "stylometric": 0.88,
+        "likelihood": 0.43,
+        "neural": 0.5
+      },
+      "watermark": {
+        "applicable": true,
+        "z": 7.4,
+        "threshold": 4.0,
+        "enforced": true
+      },
+      "process": {
+        "draft_history": false,
+        "declared_ai_use": "none"
+      }
+    },
+    "tier": "ORANGE",
+    "tier_cn": "橙色 · 综合研判",
+    "score": 59.0,
+    "notes": [
+      "注意：本实验显示检测器家族高度相关（都捕捉“可预测性/规整度”），多个报警不等于多个独立证据源。"
+    ]
+  },
+  "C": {
+    "desc": "三族报警 + 水印 + 时间线矛盾 + 整段粘贴 + 无法解释/复现 + 陈述矛盾 + 文风差异",
+    "inputs": {
+      "detector_scores": {
+        "stylometric": 0.97,
+        "likelihood": 0.93,
+        "neural": 0.99
+      },
+      "detector_thresholds": {
+        "stylometric": 0.88,
+        "likelihood": 0.43,
+        "neural": 0.5
+      },
+      "watermark": {
+        "applicable": true,
+        "z": 8.1,
+        "threshold": 4.0,
+        "enforced": true
+      },
+      "process": {
+        "draft_history": true,
+        "timeline_consistent": false,
+        "paste_or_export_evidence": true,
+        "declared_ai_use": "none"
+      },
+      "interview": {
+        "explains_content": false,
+        "reproduces_key_points": false,
+        "inconsistent_claims": true
+      },
+      "context": {
+        "prior_style_match": false
+      }
+    },
+    "tier": "RED",
+    "tier_cn": "红色 · 正式人工复核程序",
+    "score": 100.0,
+    "notes": [
+      "注意：本实验显示检测器家族高度相关（都捕捉“可预测性/规整度”），多个报警不等于多个独立证据源。"
+    ]
+  },
+  "D": {
+    "desc": "三族报警 + 有草稿且时间线一致 + 能解释/复现",
+    "inputs": {
+      "detector_scores": {
+        "stylometric": 0.93,
+        "likelihood": 0.88,
+        "neural": 0.96
+      },
+      "detector_thresholds": {
+        "stylometric": 0.88,
+        "likelihood": 0.43,
+        "neural": 0.5
+      },
+      "process": {
+        "draft_history": true,
+        "timeline_consistent": true,
+        "declared_ai_use": "none"
+      },
+      "interview": {
+        "explains_content": true,
+        "reproduces_key_points": true,
+        "inconsistent_claims": false
+      }
+    },
+    "tier": "GREEN",
+    "tier_cn": "绿色 · 常规反馈",
+    "score": 6.0,
+    "notes": [
+      "注意：本实验显示检测器家族高度相关（都捕捉“可预测性/规整度”），多个报警不等于多个独立证据源。"
+    ]
+  },
+  "E": {
+    "desc": "三族报警 + 二语学习者 + 无草稿",
+    "inputs": {
+      "detector_scores": {
+        "stylometric": 0.92,
+        "likelihood": 0.9,
+        "neural": 0.95
+      },
+      "detector_thresholds": {
+        "stylometric": 0.88,
+        "likelihood": 0.43,
+        "neural": 0.5
+      },
+      "process": {
+        "draft_history": false,
+        "declared_ai_use": "none"
+      },
+      "context": {
+        "language_learner": true
+      }
+    },
+    "tier": "YELLOW",
+    "tier_cn": "黄色 · 教学沟通",
+    "score": 25.0,
+    "notes": [
+      "注意：本实验显示检测器家族高度相关（都捕捉“可预测性/规整度”），多个报警不等于多个独立证据源。"
+    ]
+  },
+  "F": {
+    "desc": "三族报警 + 水印 z=7.0 + 有草稿且时间线一致 + 能解释/复现，但声明未使用 AI",
+    "inputs": {
+      "detector_scores": {
+        "stylometric": 0.95,
+        "likelihood": 0.9,
+        "neural": 0.97
+      },
+      "detector_thresholds": {
+        "stylometric": 0.88,
+        "likelihood": 0.43,
+        "neural": 0.5
+      },
+      "watermark": {
+        "applicable": true,
+        "z": 7.0,
+        "threshold": 4.0,
+        "enforced": true
+      },
+      "process": {
+        "draft_history": true,
+        "timeline_consistent": true,
+        "declared_ai_use": "none"
+      },
+      "interview": {
+        "explains_content": true,
+        "reproduces_key_points": true
+      }
+    },
+    "tier": "ORANGE",
+    "tier_cn": "橙色 · 综合研判",
+    "score": 36.0,
+    "notes": [
+      "注意：本实验显示检测器家族高度相关（都捕捉“可预测性/规整度”），多个报警不等于多个独立证据源。"
+    ]
+  },
+  "G": {
+    "desc": "检测器全部低分 + 整段粘贴记录 + 时间线矛盾",
+    "inputs": {
+      "detector_scores": {
+        "stylometric": 0.1,
+        "likelihood": 0.1,
+        "neural": 0.02
+      },
+      "detector_thresholds": {
+        "stylometric": 0.88,
+        "likelihood": 0.43,
+        "neural": 0.5
+      },
+      "process": {
+        "paste_or_export_evidence": true,
+        "draft_history": true,
+        "timeline_consistent": false,
+        "declared_ai_use": "none"
+      }
+    },
+    "tier": "ORANGE",
+    "tier_cn": "橙色 · 综合研判",
+    "score": 36.0,
+    "notes": []
+  }
+}
